@@ -64,16 +64,16 @@ function doorMesh(x,y,z,w=1,h=2.35,rot=0){
   // Bottom kick panel and central stile details.
   part(leaf,new THREE.BoxGeometry(w*.72,.09,.035),trim,cx,.13,.09);
   part(leaf,new THREE.BoxGeometry(.055,h-.12,.045),trim,cx, h/2,.085);
-  // Three visible brass hinges on the hinge edge.
+  // Three visible doorBrass hinges on the hinge edge.
   for(const hy of [.32,h/2,h-.32]){
-    part(leaf,new THREE.BoxGeometry(.095,.19,.035),brass,.035,hy,.092);
-    part(leaf,new THREE.CylinderGeometry(.025,.025,.19,12),keyGold,.018,hy,.13);
+    part(leaf,new THREE.BoxGeometry(.095,.19,.035),doorBrass,.035,hy,.092);
+    part(leaf,new THREE.CylinderGeometry(.025,.025,.19,12),doorBrass,.018,hy,.13);
   }
   // Lever handle, round escutcheon and keyhole on the front face.
-  part(leaf,new THREE.CylinderGeometry(.085,.085,.025,24),brass,w-.13,1.04,.095,Math.PI/2,0,0);
-  part(leaf,new THREE.CylinderGeometry(.035,.035,.055,16),keyGold,w-.13,1.04,.145,Math.PI/2,0,0);
-  part(leaf,new THREE.CylinderGeometry(.018,.018,.22,12),brass,w-.25,1.04,.17,0,0,Math.PI/2);
-  part(leaf,new THREE.SphereGeometry(.035,12,10),keyGold,w-.36,1.04,.17);
+  part(leaf,new THREE.CylinderGeometry(.085,.085,.025,24),doorBrass,w-.13,1.04,.095,Math.PI/2,0,0);
+  part(leaf,new THREE.CylinderGeometry(.035,.035,.055,16),doorBrass,w-.13,1.04,.145,Math.PI/2,0,0);
+  part(leaf,new THREE.CylinderGeometry(.018,.018,.22,12),doorBrass,w-.25,1.04,.17,0,0,Math.PI/2);
+  part(leaf,new THREE.SphereGeometry(.035,12,10),doorBrass,w-.36,1.04,.17);
   part(leaf,new THREE.CircleGeometry(.025,16),dark,w-.13,.89,.132);
   // Small inset top and bottom edge bevel strips.
   part(leaf,new THREE.BoxGeometry(w-.12,.035,.16),edge,cx,h-.045,0);
