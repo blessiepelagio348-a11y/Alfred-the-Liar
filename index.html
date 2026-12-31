@@ -31,7 +31,58 @@ room(-4,2,5.5,6,{eastGap:2});room(0,2,3,6,{westGap:2,eastGap:2});room(4,2,5,6,{w
 // Added architectural detailing: skirting, ceiling trim, panelled doors and framed windows.
 const trim=mat(0x3e2b20),edge=mat(0x9a8065),doorWood=mat(0x493326);
 for(const [cx,cz,w,d] of [[-4,2,5.5,6],[0,2,3,6],[4,2,5,6],[0,-4,8,5.5]]){block(cx,.08,cz-d/2+.13,w-.2,.16,.12,trim);block(cx,.08,cz+d/2-.13,w-.2,.16,.12,trim);block(cx-w/2+.13,.08,cz,.12,.16,d-.25,trim);block(cx+w/2-.13,.08,cz,.12,.16,d-.25,trim);block(cx,5.82,cz-d/2+.16,w-.2,.12,.12,edge)}
-function doorMesh(x,y,z,w=1,h=2.35,rot=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);part(g,new THREE.BoxGeometry(w,h,.12),doorWood,0,h/2,0);for(const yy of [.55,1.35])part(g,new THREE.BoxGeometry(w*.72,.48,.035),wood,0,yy,.08);part(g,new THREE.SphereGeometry(.055,12,10),mat(0xb18a43,.35),w*.36,1.02,.12);return g}
+function doorMesh(x,y,z,w=1,h=2.35,rot=0){
+  // Static jamb and architrave: the slab is a separate hinge-pivoted group.
+  const frame=new THREE.Group();frame.position.set(x,y,z);frame.rotation.y=rot;scene.add(frame);
+  const jambMat=mat(0x34251c),frameMat=mat(0x765239);
+  part(frame,new THREE.BoxGeometry(.13,h+.18,.2),jambMat,-w/2-.075,h/2,0);
+  part(frame,new THREE.BoxGeometry(.13,h+.18,.2),jambMat,w/2+.075,h/2,0);
+  part(frame,new THREE.BoxGeometry(w+.34,.16,.23),frameMat,0,h+.09,0);
+  part(frame,new THREE.BoxGeometry(w+.08,.055,.24),jambMat,0,.055,0);
+  // Hinge axis is at the left edge of the slab, not at its centre.
+  const pivot=new THREE.Group();
+  pivot.position.set(x-(w/2)*Math.cos(rot),y,z+(w/2)*Math.sin(rot));
+  pivot.rotation.y=rot;scene.add(pivot);
+  const leaf=new THREE.Group();pivot.add(leaf);
+  const cx=w/2;
+  part(leaf,new THREE.BoxGeometry(w,h,.13),doorWood,cx,h/2,0);
+  // Four inset raised panels with layered moulding.
+  const panelYs=[.57,1.62],panelW=w*.69,panelH=.68;
+  for(const py of panelYs){
+    part(leaf,new THREE.BoxGeometry(panelW,panelH,.025),jambMat,cx,py,.073);
+    part(leaf,new THREE.BoxGeometry(panelW-.075,panelH-.075,.025),wood,cx,py,.092);
+    for(const side of [-1,1]){
+      part(leaf,new THREE.BoxGeometry(.035,panelH,.035),edge,cx+side*(panelW/2-.018),py,.115);
+      part(leaf,new THREE.BoxGeometry(.035,panelH,.035),edge,cx+side*(panelW/2-.055),py,.115);
+    }
+    for(const dy of [-1,1]){
+      part(leaf,new THREE.BoxGeometry(panelW,.035,.035),edge,cx,py+dy*(panelH/2-.018),.115);
+      part(leaf,new THREE.BoxGeometry(panelW-.07,.025,.035),trim,cx,py+dy*(panelH/2-.055),.115);
+    }
+    part(leaf,new THREE.BoxGeometry(panelW-.16,panelH-.16,.018),wood,cx,py,.106);
+  }
+  // Bottom kick panel and central stile details.
+  part(leaf,new THREE.BoxGeometry(w*.72,.09,.035),trim,cx,.13,.09);
+  part(leaf,new THREE.BoxGeometry(.055,h-.12,.045),trim,cx, h/2,.085);
+  // Three visible brass hinges on the hinge edge.
+  for(const hy of [.32,h/2,h-.32]){
+    part(leaf,new THREE.BoxGeometry(.095,.19,.035),brass,.035,hy,.092);
+    part(leaf,new THREE.CylinderGeometry(.025,.025,.19,12),keyGold,.018,hy,.13);
+  }
+  // Lever handle, round escutcheon and keyhole on the front face.
+  part(leaf,new THREE.CylinderGeometry(.085,.085,.025,24),brass,w-.13,1.04,.095,Math.PI/2,0,0);
+  part(leaf,new THREE.CylinderGeometry(.035,.035,.055,16),keyGold,w-.13,1.04,.145,Math.PI/2,0,0);
+  part(leaf,new THREE.CylinderGeometry(.018,.018,.22,12),brass,w-.25,1.04,.17,0,0,Math.PI/2);
+  part(leaf,new THREE.SphereGeometry(.035,12,10),keyGold,w-.36,1.04,.17);
+  part(leaf,new THREE.CircleGeometry(.025,16),dark,w-.13,.89,.132);
+  // Small inset top and bottom edge bevel strips.
+  part(leaf,new THREE.BoxGeometry(w-.12,.035,.16),edge,cx,h-.045,0);
+  part(leaf,new THREE.BoxGeometry(w-.12,.035,.16),trim,cx,.045,0);
+  pivot.userData.center=new THREE.Vector3(x,y,z);
+  pivot.userData.baseRotation=rot;
+  pivot.userData.frame=frame;
+  return pivot;
+}
 const bedroomDoor=doorMesh(-1.375,0,2,.95,2.35,Math.PI/2),dadDoor=doorMesh(1.5,0,2,.95,2.35,Math.PI/2),momDoor=doorMesh(0,0,-6.68,.95);
 const doors=[{name:"bedroom door",mesh:bedroomDoor,open:false,hinge:new THREE.Vector3(-1.375,0,2)},{name:"Dad's room door",mesh:dadDoor,open:false,hinge:new THREE.Vector3(1.5,0,2)},{name:"Mom's room door",mesh:momDoor,open:false,hinge:new THREE.Vector3(0,0,-6.68)}];
 for(const d of doors){d.mesh.userData.door=d;}
@@ -126,7 +177,7 @@ function showLine(){if(!dialogueQueue.length){dialogue.style.display='none';dial
 document.querySelector('#next').onclick=showLine;
 const task=document.querySelector('#task'),msg=document.querySelector('#msg'),prompt=document.querySelector('#prompt');function say(t){msg.textContent=t;setTimeout(()=>{if(msg.textContent===t)msg.textContent=''},2600)}
 function near(){let p=camera.position,all=[['note',note],['meat',meat],['hatch',hatch],['crowbar',items.crowbar],['flashlight',items.flash],['cutters',items.cutters],['key',items.key]];let best=null,dist=2;for(let [n,o] of all){if(['crowbar','flashlight','cutters','key'].includes(n)&&!basement)continue;if(has[n])continue;let d=Math.hypot(p.x-o.position.x,p.z-o.position.z);if(d<dist){dist=d;best=n}}for(const d of doors){let q=d.mesh.position,dd=Math.hypot(p.x-q.x,p.z-q.z);if(dd<1.65&&dd<dist){dist=dd;best='door:'+doors.indexOf(d)}}return best}
-function interact(){if(!started)return;if(dialogueOpen){showLine();return}let n=near();if(!n){say('Nothing close enough.');return}if(n.startsWith('door:')){const d=doors[Number(n.split(':')[1])];d.open=!d.open;d.mesh.rotation.y=(Math.PI/2)+(d.open?Math.PI/2:0);say(d.name+(d.open?' opened.':' closed.'));return}if(n==='note'){found=true;note.visible=false;task.textContent='The note says the basement contains a spare key and escape tools.';say('A note: “The meat is not what Dad says it is.”');}else if(n==='meat')say('The meat smells strange. Something is wrong.');else if(n==='hatch'){if(!found){say('The basement hatch is locked. Find a clue first.');return}basement=true;hatch.position.y=-.8;task.textContent='Search the basement for the key and tools.';say('The hatch opens. Cold air rises from below.');}else{has[n]=true;inventory.push(n);items[n==='flashlight'?'flash':n].visible=false;refreshInventory();say('Picked up '+n+'.');if(n==='key')task.textContent='You have the basement key. Find the service exit.';}}
+function interact(){if(!started)return;if(dialogueOpen){showLine();return}let n=near();if(!n){say('Nothing close enough.');return}if(n.startsWith('door:')){const d=doors[Number(n.split(':')[1])];d.open=!d.open;d.mesh.rotation.y=d.mesh.userData.baseRotation+(d.open?-Math.PI/2:0);say(d.name+(d.open?' opened.':' closed.'));return}if(n==='note'){found=true;note.visible=false;task.textContent='The note says the basement contains a spare key and escape tools.';say('A note: “The meat is not what Dad says it is.”');}else if(n==='meat')say('The meat smells strange. Something is wrong.');else if(n==='hatch'){if(!found){say('The basement hatch is locked. Find a clue first.');return}basement=true;hatch.position.y=-.8;task.textContent='Search the basement for the key and tools.';say('The hatch opens. Cold air rises from below.');}else{has[n]=true;inventory.push(n);items[n==='flashlight'?'flash':n].visible=false;refreshInventory();say('Picked up '+n+'.');if(n==='key')task.textContent='You have the basement key. Find the service exit.';}}
 document.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key==='Shift')crouch=true});document.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')crouch=false});
 let locked=false;renderer.domElement.addEventListener('click',()=>{if(started&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.002;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.002,-1.2,1.2)}});
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub'),look=document.querySelector('#look');let stickOn=false,lastTouch=null;stick.addEventListener('pointerdown',e=>{stickOn=true;stick.setPointerCapture(e.pointerId)});stick.addEventListener('pointermove',e=>{if(!stickOn)return;let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y);if(l>42){x*=42/l;y*=42/l}move={x:x/42,y:y/42};nub.style.transform='translate('+x+'px,'+y+'px)'});function stop(){stickOn=false;move={x:0,y:0};nub.style.transform=''}stick.addEventListener('pointerup',stop);stick.addEventListener('pointercancel',stop);look.addEventListener('pointerdown',e=>{lastTouch={x:e.clientX,y:e.clientY};look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(!lastTouch)return;yaw-=(e.clientX-lastTouch.x)*.005;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-lastTouch.y)*.005,-1.2,1.2);lastTouch={x:e.clientX,y:e.clientY}});look.addEventListener('pointerup',()=>lastTouch=null);look.addEventListener('pointercancel',()=>lastTouch=null);document.querySelector('#act').onclick=interact;document.querySelector('#jump').onclick=jump;document.querySelector('#crouchBtn').onpointerdown=()=>crouch=true;document.querySelector('#crouchBtn').onpointerup=()=>crouch=false;document.querySelector('#crouchBtn').onpointerleave=()=>crouch=false;document.querySelector('#dropBtn').onclick=dropItem;
@@ -140,7 +191,7 @@ dadLegs.forEach((l,i)=>{l.rotation.x=dadMoving?Math.sin(t*9+i*Math.PI)*.48:Math.
 if(dad.visible)dad.rotation.y=Math.sin(t*.65)*.08;
 for(const [i,obj] of Object.values(items).entries()){if(obj.visible){obj.rotation.y+=dt*1.05;obj.position.y=obj.userData.baseY+Math.sin(t*2.4+i)*.045}}
 if(meat.visible){meat.rotation.y+=dt*.45;meat.rotation.z=Math.sin(t*1.7)*.035;}
-if(started&&!escaped){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-move.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x,l=Math.hypot(f,s);if(l>1){f/=l;s/=l}let speed=crouch?1.3:2.6;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;function blocked(x,z){const r=.27;for(const w of wallSegments){const across=w.axis==='x'?Math.abs(x-w.at)<r+.09&&z>w.min-r&&z<w.max+r:Math.abs(z-w.at)<r+.09&&x>w.min-r&&x<w.max+r;if(across)return true}for(const d of doors){if(d.open)continue;const q=d.mesh.position;if(Math.hypot(x-q.x,z-q.z)<.62)return true}return false}if(!blocked(camera.position.x+dx,camera.position.z))camera.position.x=THREE.MathUtils.clamp(camera.position.x+dx,-6.3,6.3);if(!blocked(camera.position.x,camera.position.z+dz))camera.position.z=THREE.MathUtils.clamp(camera.position.z+dz,-7.3,5.5);let n=near();prompt.style.display=n?'block':'none';if(n)prompt.textContent='E / ACT — '+(n.startsWith('door:')?'Open / close door':({note:'Read note',meat:'Inspect meat',hatch:'Open basement hatch',crowbar:'Pick up crowbar',flashlight:'Pick up flashlight',cutters:'Pick up bolt cutters',key:'Pick up key'}[n]));if(alert){let v=new THREE.Vector3(camera.position.x-dad.position.x,0,camera.position.z-dad.position.z),d=v.length();if(d>1.1){v.normalize();dad.position.addScaledVector(v,dt*1.35)}else{alert=false;say('Alfred caught you.');}}}lamp.intensity=18+Math.sin(t*3.1)*1.5;green.intensity=7+Math.sin(t*5.2)*1.1;
+if(started&&!escaped){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-move.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x,l=Math.hypot(f,s);if(l>1){f/=l;s/=l}let speed=crouch?1.3:2.6;const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt;function blocked(x,z){const r=.27;for(const w of wallSegments){const across=w.axis==='x'?Math.abs(x-w.at)<r+.09&&z>w.min-r&&z<w.max+r:Math.abs(z-w.at)<r+.09&&x>w.min-r&&x<w.max+r;if(across)return true}for(const d of doors){if(d.open)continue;const q=d.mesh.userData.center;if(Math.hypot(x-q.x,z-q.z)<.62)return true}return false}if(!blocked(camera.position.x+dx,camera.position.z))camera.position.x=THREE.MathUtils.clamp(camera.position.x+dx,-6.3,6.3);if(!blocked(camera.position.x,camera.position.z+dz))camera.position.z=THREE.MathUtils.clamp(camera.position.z+dz,-7.3,5.5);let n=near();prompt.style.display=n?'block':'none';if(n)prompt.textContent='E / ACT — '+(n.startsWith('door:')?'Open / close door':({note:'Read note',meat:'Inspect meat',hatch:'Open basement hatch',crowbar:'Pick up crowbar',flashlight:'Pick up flashlight',cutters:'Pick up bolt cutters',key:'Pick up key'}[n]));if(alert){let v=new THREE.Vector3(camera.position.x-dad.position.x,0,camera.position.z-dad.position.z),d=v.length();if(d>1.1){v.normalize();dad.position.addScaledVector(v,dt*1.35)}else{alert=false;say('Alfred caught you.');}}}lamp.intensity=18+Math.sin(t*3.1)*1.5;green.intensity=7+Math.sin(t*5.2)*1.1;
 if(started&&!dialogueOpen){jumpV-=12*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0&&jumpV<0)jumpV=0;const moving=Math.abs(move.x)+Math.abs(move.y)>.1||keys.w||keys.a||keys.s||keys.d;camera.position.y=(crouch?1.05:1.65)+jumpY+(moving?Math.sin(t*10)*.025:0)}
 renderer.render(scene,camera)}
 const clock=new THREE.Clock();animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
