@@ -30,6 +30,13 @@ const trim=mat(0x3e2b20),edge=mat(0x9a8065),doorWood=mat(0x493326);
 for(const [cx,cz,w,d] of [[-4,2,5.5,6],[0,2,3,6],[4,2,5,6],[0,-4,8,5.5]]){block(cx,.08,cz-d/2+.13,w-.2,.16,.12,trim);block(cx,.08,cz+d/2-.13,w-.2,.16,.12,trim);block(cx-w/2+.13,.08,cz,.12,.16,d-.25,trim);block(cx+w/2-.13,.08,cz,.12,.16,d-.25,trim);block(cx,5.82,cz-d/2+.16,w-.2,.12,.12,edge)}
 function doorMesh(x,y,z,w=1,h=2.35,rot=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);part(g,new THREE.BoxGeometry(w,h,.12),doorWood,0,h/2,0);for(const yy of [.55,1.35])part(g,new THREE.BoxGeometry(w*.72,.48,.035),wood,0,yy,.08);part(g,new THREE.SphereGeometry(.055,12,10),mat(0xb18a43,.35),w*.36,1.02,.12);return g}
 const bedroomDoor=doorMesh(-1.22,0,4.91,.9),dadDoor=doorMesh(2.35,0,-.2,.95,2.35,Math.PI/2),momDoor=doorMesh(1.48,0,-6.68,.95);
+// Detailed architectural trim and inset wall panel meshes.
+function casing(x,y,z,w,h,rot=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);part(g,new THREE.BoxGeometry(.13,h+.18,.19),trim,-w/2-.09,h/2,0);part(g,new THREE.BoxGeometry(.13,h+.18,.19),trim,w/2+.09,h/2,0);part(g,new THREE.BoxGeometry(w+.3,.16,.2),edge,0,h+.09,0);part(g,new THREE.BoxGeometry(w+.12,.055,.22),trim,0,.08,0);for(const side of [-1,1])for(const yy of [.35,h-.35])part(g,new THREE.BoxGeometry(.045,.19,.045),metal,side*(w/2+.09),yy,.12)}
+casing(-1.22,0,4.78,.9,2.35);casing(2.35,0,-.2,.95,2.35,Math.PI/2);casing(1.48,0,-6.55,.95,2.35);
+function wallPanel(x,y,z,w,h){const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);part(g,new THREE.BoxGeometry(w,h,.045),trim);part(g,new THREE.BoxGeometry(w-.12,h-.12,.035),wood,0,0,.03);part(g,new THREE.BoxGeometry(.035,h-.24,.025),edge,0,0,.055);part(g,new THREE.BoxGeometry(w-.24,.035,.025),edge,0,0,.055)}
+for(let x=-6.3;x<-1.4;x+=1.15)wallPanel(x,1.55,4.88,.92,1.55);
+for(let x=2.8;x<6.2;x+=1.05)wallPanel(x,1.55,4.88,.82,1.55);
+
 block(-4,.4,2,2.2,.5,3,dark);block(-4,.72,2,2.1,.25,2.9,cloth);block(-4,1.05,.85,1.5,.25,.5,mat(0xb8aa98));
 block(-5.7,1,-.2,1.7,.12,.8,wood);block(-5.7,1.55,-.25,.9,.65,.08,metal);block(-5.7,1.55,-.19,.78,.5,.02,mat(0x18252b));
 block(-4,2.8,4.8,2,1.5,.12,wood);block(-4,2.8,4.72,1.8,1.3,.04,glass);block(-5,2.8,4.6,.4,1.8,.2,cloth);block(-3,2.8,4.6,.4,1.8,.2,cloth);
@@ -79,6 +86,13 @@ part(dadHead,new THREE.SphereGeometry(.255,20,16),skin);
 part(dadHead,new THREE.SphereGeometry(.26,16,10,0,Math.PI*2,0,Math.PI*.42),hair,0,.09,-.025);
 for(const side of [-1,1]){part(dadHead,new THREE.SphereGeometry(.025,10,8),eye,side*.09,.025,.224);part(dadHead,new THREE.SphereGeometry(.012,8,8),pupil,side*.09,.025,.247)}
 part(dadHead,new THREE.BoxGeometry(.13,.035,.045),hair,0,-.095,.22);
+// Added nose, ears, brows, collar, belt and shirt buttons to Alfred's model.
+part(dadHead,new THREE.ConeGeometry(.065,.15,12),skin,0,-.015,.255,Math.PI/2,0,0);
+for(const side of [-1,1]){part(dadHead,new THREE.SphereGeometry(.055,12,10),skin,side*.255,-.005,0);part(dadHead,new THREE.BoxGeometry(.105,.035,.045),hair,side*.09,.095,.22,0,0,side*.12);part(dad,new THREE.BoxGeometry(.13,.2,.035),shirt,side*.23,.98,.3)}
+part(dad,new THREE.TorusGeometry(.22,.035,8,20),mat(0x34302a),0,.72,0);
+for(let i=0;i<4;i++)part(dad,new THREE.SphereGeometry(.025,8,8),mat(0xb18a43,.35),0,1.48-i*.16,.337);
+part(dad,new THREE.BoxGeometry(.22,.18,.035),pants,0,.48,.22);
+
 const dadArms=[],dadLegs=[];
 for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.39,1.42,0);dad.add(arm);part(arm,new THREE.CapsuleGeometry(.105,.48,4,10),shirt,0,-.29,0);part(arm,new THREE.SphereGeometry(.105,12,10),skin,0,-.61,.015);dadArms.push(arm);const leg=new THREE.Group();leg.position.set(side*.17,.72,0);dad.add(leg);part(leg,new THREE.CapsuleGeometry(.14,.48,4,10),pants,0,-.28,0);part(leg,new THREE.BoxGeometry(.19,.12,.34),shoe,0,-.57,-.08);dadLegs.push(leg)}
 dad.position.set(3.8,0,-.4);scene.add(dad);dad.visible=false;
