@@ -71,7 +71,7 @@ part(meat,new THREE.SphereGeometry(.17,14,12),mat(0x9b5144,.72),.15,.035,.02);
 part(meat,new THREE.SphereGeometry(.09,12,10),mat(0xd7bca2,.85),-.12,.12,.08);
 block(1.7,-.85,1.1,.48,.8,.28,mat(0x4d2822));const bone=mat(0xb8b39f);block(2.55,-2.1,3.5,.45,.4,.35,bone);for(let i=0;i<5;i++)block(2.55,-1.55-i*.13,3.5,.7,.045,.05,bone);for(let i=0;i<4;i++)block(.8+i*.25,-2.58,4.8,.18,.04,.35,mat(0x365b3e));
 const hatch=block(.1,.05,3.05,1.15,.12,1.15,dark);
-const note=block(-5.3,1.03,2.1,.28,.025,.2,mat(0xc9b995));const meat=block(4,1.1,1.8,.55,.12,.35,mat(0x5d2420));
+const note=block(-5.3,1.03,2.1,.28,.025,.2,mat(0xc9b995));
 const dad=new THREE.Group(),skin=mat(0xa77e62),shirt=mat(0x252b2c),pants=mat(0x292827),shoe=mat(0x171616),hair=mat(0x302720),eye=mat(0xd8d0c2),pupil=mat(0x171514);
 const dadBody=part(dad,new THREE.CapsuleGeometry(.34,.78,6,12),shirt,0,1.12,0);
 const dadHead=new THREE.Group();dadHead.position.set(0,1.91,0);dad.add(dadHead);
