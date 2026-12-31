@@ -28,7 +28,7 @@ room(-4,2,5.5,6);room(0,2,3,6);room(4,2,5,6);room(0,-4,8,5.5);
 // Added architectural detailing: skirting, ceiling trim, panelled doors and framed windows.
 const trim=mat(0x3e2b20),edge=mat(0x9a8065),doorWood=mat(0x493326);
 for(const [cx,cz,w,d] of [[-4,2,5.5,6],[0,2,3,6],[4,2,5,6],[0,-4,8,5.5]]){block(cx,.08,cz-d/2+.13,w-.2,.16,.12,trim);block(cx,.08,cz+d/2-.13,w-.2,.16,.12,trim);block(cx-w/2+.13,.08,cz,.12,.16,d-.25,trim);block(cx+w/2-.13,.08,cz,.12,.16,d-.25,trim);block(cx,5.82,cz-d/2+.16,w-.2,.12,.12,edge)}
-function doorMesh(x,y,z,w=1,h=2.35,rot=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);part(g,new THREE.BoxGeometry(w,h,.12),doorWood,0,h/2,0);for(const yy of [.55,1.35])part(g,new THREE.BoxGeometry(w*.72,.48,.035),wood,0,yy,.08);part(g,new THREE.SphereGeometry(.055,12,10),brass,w*.36,1.02,.12);return g}
+function doorMesh(x,y,z,w=1,h=2.35,rot=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rot;scene.add(g);part(g,new THREE.BoxGeometry(w,h,.12),doorWood,0,h/2,0);for(const yy of [.55,1.35])part(g,new THREE.BoxGeometry(w*.72,.48,.035),wood,0,yy,.08);part(g,new THREE.SphereGeometry(.055,12,10),mat(0xb18a43,.35),w*.36,1.02,.12);return g}
 const bedroomDoor=doorMesh(-1.22,0,4.91,.9),dadDoor=doorMesh(2.35,0,-.2,.95,2.35,Math.PI/2),momDoor=doorMesh(1.48,0,-6.68,.95);
 block(-4,.4,2,2.2,.5,3,dark);block(-4,.72,2,2.1,.25,2.9,cloth);block(-4,1.05,.85,1.5,.25,.5,mat(0xb8aa98));
 block(-5.7,1,-.2,1.7,.12,.8,wood);block(-5.7,1.55,-.25,.9,.65,.08,metal);block(-5.7,1.55,-.19,.78,.5,.02,mat(0x18252b));
