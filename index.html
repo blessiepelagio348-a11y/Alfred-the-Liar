@@ -72,11 +72,28 @@ part(items.flash,new THREE.CylinderGeometry(.07,.07,.12,12),steel,-.25,0,0,0,0,M
 items.cutters=pickupGroup(-2.25,-.48,1.35);
 for(const side of [-1,1]){const h=part(items.cutters,new THREE.TorusGeometry(.105,.026,8,18),redPaint,side*.13,-.12,0);h.scale.set(1,1.35,1);part(items.cutters,new THREE.CylinderGeometry(.025,.025,.42,10),redPaint,side*.055,.12,0,0,0,side*.25);part(items.cutters,new THREE.BoxGeometry(.045,.34,.035),steel,side*.11,.37,0,0,0,side*.18)}
 part(items.cutters,new THREE.SphereGeometry(.065,12,10),brass,0,.22,0);
+// Item 1: detailed antique basement key. The bow is a beveled metal shape,
+ // with a real open keyring, long shaft, cut teeth and engraved grooves.
 items.key=pickupGroup(-1.9,-1.1,1.6);
-part(items.key,new THREE.TorusGeometry(.105,.025,8,20),brass,-.08,0,0);
-part(items.key,new THREE.CylinderGeometry(.025,.025,.3,10),brass,.12,-.13,0,0,0,-.55);
-part(items.key,new THREE.BoxGeometry(.1,.045,.045),brass,.22,-.25,0);
-part(items.key,new THREE.BoxGeometry(.07,.045,.045),brass,.16,-.32,0);
+const keyGold=new THREE.MeshStandardMaterial({color:0xc49a45,metalness:.82,roughness:.27});
+const keyShadow=new THREE.MeshStandardMaterial({color:0x72501f,metalness:.78,roughness:.36});
+const bowShape=new THREE.Shape();
+bowShape.absarc(0,0,.19,0,Math.PI*2,false);
+const bowHole=new THREE.Path();
+bowHole.absarc(0,0,.105,0,Math.PI*2,true);
+bowShape.holes.push(bowHole);
+const bowGeo=new THREE.ExtrudeGeometry(bowShape,{depth:.055,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.018,bevelThickness:.018,curveSegments:32});
+const bow=part(items.key,bowGeo,keyGold,-.16,.12,0);
+bow.rotation.x=0;
+part(items.key,new THREE.CylinderGeometry(.043,.043,.43,20),keyGold,.08,-.14,0,0,0,-Math.PI/2);
+part(items.key,new THREE.CylinderGeometry(.012,.012,.34,12),keyShadow,.08,-.14,.048,0,0,Math.PI/2);
+part(items.key,new THREE.BoxGeometry(.13,.055,.07),keyGold,.27,-.29,0);
+part(items.key,new THREE.BoxGeometry(.085,.055,.07),keyGold,.19,-.36,0);
+part(items.key,new THREE.BoxGeometry(.045,.055,.07),keyGold,.32,-.22,0);
+part(items.key,new THREE.TorusGeometry(.035,.009,8,18),keyShadow,-.16,.12,.065);
+part(items.key,new THREE.SphereGeometry(.018,10,8),keyGold,-.16,.12,.07);
+// A small dark inset makes the bow read as machined, aged brass.
+part(items.key,new THREE.CircleGeometry(.052,24),keyShadow,-.16,.12,.064,0,0,0);
 const meat=pickupGroup(4,1.1,1.8);
 part(meat,new THREE.SphereGeometry(.25,18,14),mat(0x692b25,.72));
 part(meat,new THREE.SphereGeometry(.17,14,12),mat(0x9b5144,.72),.15,.035,.02);
