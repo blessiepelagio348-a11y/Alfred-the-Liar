@@ -45,7 +45,7 @@ const green=new THREE.PointLight(0x78917c,8,9);green.position.set(.2,-.1,3);scen
 for(let i=0;i<7;i++)block(-.8,-.25-i*.32,2.65+i*.43,1.5,.28,.5,mat(0x4a4941));
 block(-2.5,-1.55,1.1,1.1,.12,2.5,wood);block(-2.5,-.85,1.1,1.1,.12,2.5,wood);
 function part(parent,geo,material,x=0,y=0,z=0,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function pickupGroup(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);return g}
+function pickupGroup(x,y,z){const g=new THREE.Group();g.position.set(x,y,z);g.userData.baseY=y;scene.add(g);return g}
 const brass=mat(0xb18a43,.35),rubber=mat(0x202326,.95),steel=mat(0x777e80,.28),redPaint=mat(0x8b2922,.55),items={};
 items.crowbar=pickupGroup(-2.2,-1.25,1.2);
 part(items.crowbar,new THREE.CylinderGeometry(.045,.045,.78,12),redPaint,0,0,0,0,0,Math.PI/2);
@@ -82,7 +82,7 @@ part(dadHead,new THREE.BoxGeometry(.13,.035,.045),hair,0,-.095,.22);
 const dadArms=[],dadLegs=[];
 for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.39,1.42,0);dad.add(arm);part(arm,new THREE.CapsuleGeometry(.105,.48,4,10),shirt,0,-.29,0);part(arm,new THREE.SphereGeometry(.105,12,10),skin,0,-.61,.015);dadArms.push(arm);const leg=new THREE.Group();leg.position.set(side*.17,.72,0);dad.add(leg);part(leg,new THREE.CapsuleGeometry(.14,.48,4,10),pants,0,-.28,0);part(leg,new THREE.BoxGeometry(.19,.12,.34),shoe,0,-.57,-.08);dadLegs.push(leg)}
 dad.position.set(3.8,0,-.4);scene.add(dad);dad.visible=false;
-let started=false,found=false,basement=false,has={},inventory=[],alert=false,escaped=false,yaw=0,pitch=0,keys={},move={x:0,y:0},crouch=false,jumpY=0,jumpV=0;const invitems=document.querySelector('#invitems');function refreshInventory(){invitems.textContent=inventory.length?inventory.join(' · '):'Empty'}function jump(){if(started&&jumpY<=.001)jumpV=5.2}function dropItem(){if(!inventory.length){say('Your pockets are empty.');return}const n=inventory.pop(),o=items[n==='flashlight'?'flash':n];if(o){o.visible=true;o.position.set(camera.position.x-Math.sin(yaw)*.8,camera.position.y-.8,camera.position.z-Math.cos(yaw)*.8);o.rotation.set(0,0,0);has[n]=false}refreshInventory();say('Dropped '+n+'.')}
+let started=false,found=false,basement=false,has={},inventory=[],alert=false,escaped=false,yaw=0,pitch=0,keys={},move={x:0,y:0},crouch=false,jumpY=0,jumpV=0;const invitems=document.querySelector('#invitems');function refreshInventory(){invitems.textContent=inventory.length?inventory.join(' · '):'Empty'}function jump(){if(started&&jumpY<=.001)jumpV=5.2}function dropItem(){if(!inventory.length){say('Your pockets are empty.');return}const n=inventory.pop(),o=items[n==='flashlight'?'flash':n];if(o){o.visible=true;o.position.set(camera.position.x-Math.sin(yaw)*.8,camera.position.y-.8,camera.position.z-Math.cos(yaw)*.8);o.userData.baseY=o.position.y;o.rotation.set(0,0,0);has[n]=false}refreshInventory();say('Dropped '+n+'.')}
 const dialogue=document.querySelector('#dialogue'),line=document.querySelector('#line'),speaker=document.querySelector('#speaker');
 let dialogueQueue=[],dialogueOpen=false;
 function talk(name,words){dialogueQueue=words.map(t=>({name,text:t}));showLine()}
@@ -102,7 +102,7 @@ const dadMoving=alert&&dad.visible;
 dadArms.forEach((a,i)=>{a.rotation.x=dadMoving?Math.sin(t*9+i*Math.PI)*.65:Math.sin(t*1.8+i)*.035});
 dadLegs.forEach((l,i)=>{l.rotation.x=dadMoving?Math.sin(t*9+i*Math.PI)*.48:Math.sin(t*1.5+i)*.018});
 if(dad.visible)dad.rotation.y=Math.sin(t*.65)*.08;
-for(const [i,obj] of Object.values(items).entries()){if(obj.visible){obj.rotation.y+=dt*1.05;obj.position.y+=Math.sin(t*2.4+i)*dt*.035}}
+for(const [i,obj] of Object.values(items).entries()){if(obj.visible){obj.rotation.y+=dt*1.05;obj.position.y=obj.userData.baseY+Math.sin(t*2.4+i)*.045}}
 if(meat.visible){meat.rotation.y+=dt*.45;meat.rotation.z=Math.sin(t*1.7)*.035;}
 if(started&&!escaped){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-move.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+move.x,l=Math.hypot(f,s);if(l>1){f/=l;s/=l}let speed=crouch?1.3:2.6;camera.position.x=THREE.MathUtils.clamp(camera.position.x+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,-6.3,6.3);camera.position.z=THREE.MathUtils.clamp(camera.position.z+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt,-7.3,5.5);let n=near();prompt.style.display=n?'block':'none';if(n)prompt.textContent='E / ACT — '+({note:'Read note',meat:'Inspect meat',hatch:'Open basement hatch',crowbar:'Pick up crowbar',flashlight:'Pick up flashlight',cutters:'Pick up bolt cutters',key:'Pick up key'}[n]);if(alert){let v=new THREE.Vector3(camera.position.x-dad.position.x,0,camera.position.z-dad.position.z),d=v.length();if(d>1.1){v.normalize();dad.position.addScaledVector(v,dt*1.35)}else{alert=false;say('Alfred caught you.');}}}lamp.intensity=18+Math.sin(t*3.1)*1.5;green.intensity=7+Math.sin(t*5.2)*1.1;
 if(started&&!dialogueOpen){jumpV-=12*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0&&jumpV<0)jumpV=0;const moving=Math.abs(move.x)+Math.abs(move.y)>.1||keys.w||keys.a||keys.s||keys.d;camera.position.y=(crouch?1.05:1.65)+jumpY+(moving?Math.sin(t*10)*.025:0)}
