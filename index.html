@@ -28,7 +28,6 @@ function wallX(x,z0,length,gapCenter=null,gapWidth=0){const lo=z0-length/2,hi=z0
 function wallZ(x0,z,length,gapCenter=null,gapWidth=0){const lo=x0-length/2,hi=x0+length/2;const add=(a,b)=>{if(b-a>.02){block((a+b)/2,3,z,b-a,6,.18,plaster);wallSegments.push({axis:'z',at:z,min:a,max:b})}};if(gapCenter===null){add(lo,hi);return}add(lo,gapCenter-gapWidth/2);add(gapCenter+gapWidth/2,hi)}
 function room(x,z,w,d,opts={}){block(x,-.15,z,w,.3,d,floor);wallZ(x,z-d/2,w,opts.northGap,1.25);wallZ(x,z+d/2,w,opts.southGap,1.25);wallX(x-w/2,z,d,opts.westGap,1.25);wallX(x+w/2,z,d,opts.eastGap,1.25);block(x,6,z,w,.15,d,dark)}
 room(-4,2,5.5,6,{eastGap:2});room(0,2,3,6,{westGap:2,eastGap:2});room(4,2,5,6,{westGap:2});room(0,-4,8,5.5);
-room(-4,2,5.5,6);room(0,2,3,6);room(4,2,5,6);room(0,-4,8,5.5);
 // Added architectural detailing: skirting, ceiling trim, panelled doors and framed windows.
 const trim=mat(0x3e2b20),edge=mat(0x9a8065),doorWood=mat(0x493326);
 for(const [cx,cz,w,d] of [[-4,2,5.5,6],[0,2,3,6],[4,2,5,6],[0,-4,8,5.5]]){block(cx,.08,cz-d/2+.13,w-.2,.16,.12,trim);block(cx,.08,cz+d/2-.13,w-.2,.16,.12,trim);block(cx-w/2+.13,.08,cz,.12,.16,d-.25,trim);block(cx+w/2-.13,.08,cz,.12,.16,d-.25,trim);block(cx,5.82,cz-d/2+.16,w-.2,.12,.12,edge)}
